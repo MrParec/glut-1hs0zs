@@ -1602,7 +1602,7 @@ const TKC=[["cook","Gekocht","echtes Essen gemacht","Zutatenpaket (2x voll)"],["
 const TR=(()=>{try{return JSON.parse(localStorage.getItem("trk1"))||null}catch(e){return null}})()||{cl:{},streak:0,lastGoal:null};
 const saveTR=()=>{try{localStorage.setItem("trk1",JSON.stringify(TR))}catch(e){}};
 function tkKey(off){const d=new Date();d.setDate(d.getDate()-off);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-if(!TR.start){TR.start=tkKey(3);saveTR()}
+if(!TR.start){TR.start=tkKey(0);saveTR()}
 const tkClean=x=>{const e={};["steps","cook","house","pods"].forEach(k=>e[k]=Math.max(0,Math.min(99999,Math.floor(+(x&&x[k])||0))));e.t=Math.max(0,+(x&&x.t)||0);TKD.forEach(([k])=>e[k]=!!(x&&x[k]));return e};
 const tkHalf=(n,cap)=>Math.min(n,cap)+Math.floor(Math.max(0,n-cap)/2);
 function tkTarget(e){const st=e.steps|0,g={base:1,srp:tkHalf(Math.floor(st/1000),15),goal:st>=TK.set.goal?1:0,cook:e.cook|0,house:e.house|0};TKD.forEach(([k])=>g[k]=e[k]?1:0);
@@ -3342,6 +3342,9 @@ addEventListener("keydown",e=>{if(MODE!=="karte"||D.on)return;if(e.key==="-"){co
 if(A1.pz===1){if(WM.node&&MN[WM.node])WM.pos=[...MN[WM.node]];else{WM.node="dorf";WM.pos=[...MN.dorf]}
  WM.rev=(WM.visited||["dorf"]).filter(k=>MN[k]).map(k=>[...MN[k]]);if(Array.isArray(WM.camp)&&WM.camp.length===2&&typeof WM.camp[0]==="number")WM.camp=[...WM.pos];
  A1.pz=2;try{a1Save();saveMap()}catch(e){}}
+
+// one-time fix 05.12.: rewards were paid twice on a new device (13 instead of 4 Ausdauer)
+try{if(!A1.fixRp1){A1.fixRp1=1;if((A1.k2||0)>0&&(WM.rp||0)>4)WM.rp=4;a1Save();saveMap();try{updHud()}catch(e){}}}catch(e){}
 
 $("bDay2").onclick=e=>{e.stopPropagation();aInit();newDay()};
 
