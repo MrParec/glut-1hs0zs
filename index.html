@@ -551,6 +551,18 @@ body:has(#ppl.on) #tipbox{display:none}
 #bDay{display:none!important}
 #stL{left:3%}#stR{right:3%}
 #bZoom{display:none}body[data-mode=karte] #bZoom{display:inline-block}
+/* Build 6.2: touch scrolling in every panel (items stay draggable sideways / by long press) */
+.ip{touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.it{touch-action:pan-y}
+#trk,#snd,#dbg{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* phones held upright: ask to turn */
+#turn{display:none}
+@media (orientation:portrait) and (pointer:coarse) and (max-width:700px){#turn{display:flex;position:fixed;inset:0;z-index:9999;background:#0b0f0d;color:#efe6d2;align-items:center;justify-content:center;flex-direction:column;gap:14px;font:600 18px "Alegreya Sans",system-ui,sans-serif;text-align:center;padding:24px}#turn b{font:700 26px "Alegreya SC",serif;color:#ffd27a}#turn i{font-style:normal;font-size:46px;display:inline-block;animation:turnr 2s ease-in-out infinite}}
+@keyframes turnr{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
+#gsCov{position:fixed;inset:0;z-index:9000;background:#0b0f0d;display:flex;align-items:flex-end;justify-content:center;padding-bottom:12vh;transition:opacity .45s}
+#gsCov span{color:#b4ad99;font:500 15px "Alegreya Sans",system-ui,sans-serif;letter-spacing:.04em;animation:gsp 1.6s ease-in-out infinite}
+#gsCov.off{opacity:0;pointer-events:none}
+@keyframes gsp{50%{opacity:.4}}
 </style>
 <div class="band">
 <h1>Dorf Weidgrund</h1>
@@ -1815,7 +1827,7 @@ async function gsPush(force,ka){if(!tkG||GS.v3!==true)return;const o=gsSnap(),j=
 async function gsPull(manual){if(!tkG)return gsStat();try{const r=await fetch(tkG.url+"?k="+encodeURIComponent(tkG.key)+"&api=game",{cache:"no-store"});const x=await r.json();
  if(!x||x.error||!("data" in x)){GS.v3=false;gsStat();return}GS.v3=true;
  let fresh=true,no=false;try{fresh=!localStorage.getItem("gsT");no=!!localStorage.getItem("gsNoRestore")}catch(e){}
- let newer=false;try{newer=!no&&x.data&&x.data.__a1==="1"&&(+x.saved||0)>(+localStorage.getItem("gsT")||0)+1500}catch(e){}if(x.data&&(manual||(fresh&&!no)||newer)){try{Object.entries(x.data).forEach(([k,v])=>localStorage.setItem(k,v));localStorage.setItem("gsT",String(x.saved||Date.now()));localStorage.removeItem("gsNoRestore")}catch(e){}GS.restoring=true;location.reload();return}
+ let newer=false;try{newer=!no&&x.data&&x.data.__a1==="1"&&(+x.saved||0)>(+localStorage.getItem("gsT")||0)+1500}catch(e){}if(x.data&&(manual||(fresh&&!no)||newer)){try{Object.entries(x.data).forEach(([k,v])=>{if(k!=="vol2")localStorage.setItem(k,v)});localStorage.setItem("gsT",String(x.saved||Date.now()));localStorage.removeItem("gsNoRestore")}catch(e){}GS.restoring=true;location.reload();return}
  if(manual&&!x.data)toast("In Google ist noch kein Spielstand gesichert.");gsStat();gsPush()}catch(e){gsStat("Google gerade nicht erreichbar")}}
 $("gsLoad").onclick=e=>{e.stopPropagation();if(!tkG){toast("Verbinde zuerst den Google-Tracker.");return}$("snd").classList.remove("on");askYes("<b>Spielstand aus Google laden?</b><br>Der Stand auf diesem Gerät wird ersetzt.",()=>gsPull(true),null,"Laden","Abbrechen")};
 try{if(location.protocol==="file:"&&!localStorage.getItem("gsFix1")){localStorage.setItem("gsFix1","1");localStorage.setItem("gsT",String(Date.now()+5000))}}catch(e){}setTimeout(gsPull,1500);setInterval(()=>{if(!GS.restoring)gsPush()},90000);
@@ -2926,7 +2938,7 @@ if(A1GEM.kfurt){const kf=new Image();kf.src=A1GEM.kfurt;
 // round hero portrait
 if(A1GEM.held){const set=()=>{const f=$("face"),i=f&&f.querySelector("img");if(i&&i.dataset.a1!=="1"){i.src=A1GEM.held;i.dataset.a1="1"}};set();const uh=updHud;updHud=function(){uh();set()}}
 // Google save: only this act's own keys (prefix a1_), marked so old saves of the test files are never restored here
-gsSnap=function(){const o={__a1:"1"};try{const R=Storage.prototype.key;for(let i=0;i<localStorage.length;i++){const k=R.call(localStorage,i);if(!k||!k.startsWith("a1_"))continue;const s=k.slice(3);if(/^(tkG|gs)/.test(s))continue;o[s]=localStorage.getItem(s)}}catch(e){}try{const v=localStorage.getItem("trk1");if(v)o.trk1=v}catch(e){}return o};
+gsSnap=function(){const o={__a1:"1"};try{const R=Storage.prototype.key;for(let i=0;i<localStorage.length;i++){const k=R.call(localStorage,i);if(!k||!k.startsWith("a1_"))continue;const s=k.slice(3);if(/^(tkG|gs|vol2$)/.test(s))continue;o[s]=localStorage.getItem(s)}}catch(e){}try{const v=localStorage.getItem("trk1");if(v)o.trk1=v}catch(e){}return o};
 PN.unshift(["Akt 1 · Build 2","04.12.2026",["Krähenfurt, die Weltkarte, die Glockenfurt und die Taverne haben jetzt richtige Bilder, Laufwege und Klickflächen sind angepasst","Neues rundes Porträt für deinen Helden","Eigener Kampfhintergrund an der Furt","Dein Spielstand wird jetzt in Google gesichert, nur für Akt 1. Alte Test-Spielstände werden nicht mehr geladen"]]);
 PN.unshift(["Akt 1 · Build 3","04.12.2026",["Neues Buch „Bekanntschaften“ (Taste B): alle Leute, die du kennst. Wer nur erwähnt wurde, bleibt eine Silhouette","Einheitliche neue Symbole links","Hintergrund im Hauptmenü","Mehr Zeilenumbrüche in Gesprächen","Dein Held ohne Brille und mit Locken","Tasche aufgeräumt: nur noch eine kleine Startausrüstung","Taverne: feste Laufwege, du startest in der Mitte statt auf der Tür","Gorm und Ysolde sind jetzt entweder bei der Arbeit oder im Krummen Kessel, nie beides. Abends öfter in der Taverne, jeden Tag etwas anders"]]);
 PN.unshift(["Akt 1 · Build 4","04.12.2026",["Auf großen Bildschirmen (2K, 4K) wächst alles mit, Texte und Symbole werden nicht mehr winzig. In den Einstellungen umschaltbar","Feste Laufwege jetzt auch im Dorf und an der Glockenfurt","Level-Aufstieg: kleines Fenster unten in der Mitte, zusammen mit der Musik","Aufgabe abgeben: kein Münz-Geräusch mehr vorweg, sondern ein kurzer Erfolgs-Klang bei der Belohnung","Fenster behalten ihre Größe beim Wechseln der Reiter","Testzauber entfernt","Kessel bei Ysolde leiser","Die Person mit der Kapuze steht jetzt als Silhouette in den Bekanntschaften"]]);
@@ -3345,6 +3357,14 @@ if(A1.pz===1){if(WM.node&&MN[WM.node])WM.pos=[...MN[WM.node]];else{WM.node="dorf
 
 // one-time fix 05.12.: rewards were paid twice on a new device (13 instead of 4 Ausdauer)
 try{if(!A1.fixRp1){A1.fixRp1=1;if(((A1.s||0)>0||(A1.k2||0)>0)&&(WM.rp||0)>4)WM.rp=4;a1Save();saveMap();try{updHud()}catch(e){}}}catch(e){}
+// Build 6.2: a sideways swipe or a scroll cancels a touch drag cleanly
+addEventListener("pointercancel",()=>{try{if(drag){if(drag.ghost)drag.ghost.remove();clearTimeout(drag.lp);drag=null;IV.querySelectorAll(".hot,.bad").forEach(x=>x.classList.remove("hot","bad"))}}catch(e){}});
+{const t=document.createElement("div");t.id="turn";t.innerHTML='<i>📱</i><b>Bitte quer halten</b><span>Das Spiel ist fürs Querformat gemacht.</span>';document.body.appendChild(t)}
+// Build 6.2: compare with Google right at the start, behind a calm cover, so a newer save from the other device loads before you can click
+{let cov=null;try{if(tkG){cov=document.createElement("div");cov.id="gsCov";cov.innerHTML='<span>Spielstand wird abgeglichen …</span>';document.body.appendChild(cov)}}catch(e){}
+ const off=()=>{if(cov){cov.classList.add("off");setTimeout(()=>cov&&cov.remove(),500);cov=null}};setTimeout(off,4500);
+ const gp=gsPull;let early=0;gsPull=async function(m){if(!m&&early&&Date.now()-early<5000)return;if(!m)early=Date.now();try{return await gp(m)}finally{if(!GS.restoring)off()}};
+ if(cov)gsPull()}
 
 $("bDay2").onclick=e=>{e.stopPropagation();aInit();newDay()};
 
