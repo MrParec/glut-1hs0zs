@@ -3344,7 +3344,7 @@ if(A1.pz===1){if(WM.node&&MN[WM.node])WM.pos=[...MN[WM.node]];else{WM.node="dorf
  A1.pz=2;try{a1Save();saveMap()}catch(e){}}
 
 // one-time fix 05.12.: rewards were paid twice on a new device (13 instead of 4 Ausdauer)
-try{if(!A1.fixRp1){A1.fixRp1=1;if((A1.k2||0)>0&&(WM.rp||0)>4)WM.rp=4;a1Save();saveMap();try{updHud()}catch(e){}}}catch(e){}
+try{if(!A1.fixRp1){A1.fixRp1=1;if(((A1.s||0)>0||(A1.k2||0)>0)&&(WM.rp||0)>4)WM.rp=4;a1Save();saveMap();try{updHud()}catch(e){}}}catch(e){}
 
 $("bDay2").onclick=e=>{e.stopPropagation();aInit();newDay()};
 
