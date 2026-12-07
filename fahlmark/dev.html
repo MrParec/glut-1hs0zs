@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fahlmark (Entwicklung)</title>
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<!--BODY-->
+<div id="stage">
+  <canvas id="view" width="480" height="270"></canvas>
+  <div id="hudWrap" hidden><div id="hud"></div><div id="iconbar"></div><div id="weather"></div></div>
+  <div id="banner"></div>
+  <div id="toasts"></div>
+  <div id="battle" hidden>
+    <canvas id="battleCanvas" width="240" height="135"></canvas>
+    <div id="bOrder"></div>
+    <div class="bBottom"><div id="bHero"></div><div id="bMenu"></div><div id="bLog"></div></div>
+  </div>
+  <div id="dialog" hidden></div>
+  <div id="title" hidden></div>
+</div>
+<div id="panel" hidden></div>
+<div id="debug" hidden></div>
+<div id="tip" hidden></div>
+<div id="fatal" hidden></div>
+<!--/BODY-->
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
